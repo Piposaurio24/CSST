@@ -1,0 +1,11 @@
+[theme]
+# The charts are drawn for a light background.
+base = "light"
+primaryColor = "#257de0"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

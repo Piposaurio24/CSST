@@ -166,7 +166,7 @@ def story() -> list:
         Spacer(1, 0.4 * inch),
         P("Colorado Snowpack &amp; Streamflow Tracker", "title"),
         P("A guide to what the project does, why, and how it was built", "subtitle"),
-        P(f"Status: steps 1–8 of 11 complete · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
+        P(f"Status: steps 1–9 of 11 complete · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
         P(f"Code: <link href='{REPO}' color='#257de0'>{REPO}</link>", "subtitle"),
         Spacer(1, 0.2 * inch),
     ]
@@ -262,6 +262,8 @@ def story() -> list:
              "normal range.", "csst/headline.py", "data/tidy/headlines.csv"],
             ["Chart", "Draws this season over the normal band: one panel per basin and measure, with its "
              "headline.", "csst/charts.py", "figures/overview.png<br/>figures/overview.html"],
+            ["App", "Shows the headlines and interactive charts, and runs the whole update from a button.",
+             "app.py<br/>csst/update.py", "–"],
         ], [0.85 * inch, 2.85 * inch, 1.3 * inch, 1.5 * inch]),
         Spacer(1, 8),
         P("Two scripts run the whole thing: <font face='Courier'>scripts/update_data.py</font> (download, clean, "
@@ -294,7 +296,7 @@ def story() -> list:
     # 4. Steps
     s += [
         P("4. How it was built, step by step", "h1"),
-        P("The project follows an 11-step plan. Steps 1 to 8 are done; each is described below with what it "
+        P("The project follows an 11-step plan. Steps 1 to 9 are done; each is described below with what it "
           "involved, the decisions made and what turned up along the way."),
     ]
     s += step(1, "Pick the basins and their stations",
@@ -399,10 +401,26 @@ def story() -> list:
                   "ice-affected days). So it is likely a real rise in the river, such as ice breaking up or a "
                   "warm spell, rather than one faulty reading. The data are provisional and may still change.",
               ])
+    s += step(9, "Build the web app",
+              "Turn the placeholder into a Streamlit page that shows every basin and refreshes the data on demand.",
+              [
+                  "Each basin gets two headline tiles (snowpack and streamflow: the reading, its percentage of "
+                  "median and its place in the normal range) above two interactive charts with hover.",
+                  "A <b>Refresh data</b> button runs the same update as the script (about 10 seconds) and shows "
+                  "each station as it finishes. On a first visit with no data the app downloads everything by "
+                  "itself (about 25 seconds), and it refreshes automatically when the data are over 12 hours old.",
+                  "If the agencies' services cannot be reached, the app says so and keeps showing the last saved data. "
+                  "A lock stops two visitors from updating at the same time.",
+                  "Below the charts: a table view of the headline numbers, CSV downloads of the daily data and "
+                  "normals, and an 'About the data' section with the caveats and links to the code and this guide.",
+                  "The update logic moved into one function (csst/update.py) shared by the script and the app, so "
+                  "there is only one copy of it.",
+                  "Tested headless (Streamlit's AppTest) for a normal visit, the refresh button and a first visit "
+                  "with no data, and checked visually in Chrome.",
+              ])
     s += [
         KeepTogether([P("Still to do", "h2"), table([
             ["Step", "Plan"],
-            ["9", "Turn the placeholder into the Streamlit web app, refreshing the data on demand."],
             ["10", "Finish the README: the chart at the top and two paragraphs on why snowmelt drives Colorado's water supply."],
             ["11", "Post the first monthly chart on LinkedIn and repeat each month through the runoff season."],
         ], [0.6 * inch, 5.9 * inch])]),
@@ -444,7 +462,7 @@ def story() -> list:
              "headline, charts, waterdates (water-year arithmetic)"],
             ["scripts/", "check_sites.py, update_data.py, make_charts.py"],
             ["tests/", "Automated tests (pytest) for the date arithmetic, cleaning, normals, headlines and charts"],
-            ["app.py", "The Streamlit web app (placeholder until step 9)"],
+            ["app.py", "The Streamlit web app; .streamlit/config.toml sets its light theme"],
             ["figures/", "The latest chart, as PNG and interactive HTML"],
             ["data/", "Downloaded and tidy data. Not stored in Git; the scripts rebuild it."],
             ["docs/", "This guide and the script that builds it"],

@@ -73,9 +73,14 @@ def build_season(kind: str, basin: Basin, tidy: pd.DataFrame, normals: pd.DataFr
     return Season(kind, basin, water_year, frame, latest)
 
 
+def format_value(kind: str, v: float) -> str:
+    """'4.1 in', '95 cfs', '4.7 cfs' (one decimal for flows under 10 cfs)."""
+    fmt = ".1f" if kind == "flow" and abs(v) < 10 else KINDS[kind]["fmt"]
+    return f"{v:{fmt}} {KINDS[kind]['unit']}"
+
+
 def _fmt(season: Season, v: float) -> str:
-    spec = KINDS[season.kind]
-    return f"{v:{spec['fmt']}} {spec['unit']}"
+    return format_value(season.kind, v)
 
 
 def _add_panel(fig: go.Figure, season: Season, row: int | None = None, col: int | None = None, show_legend: bool = True):
@@ -164,21 +169,30 @@ def subtitle(as_of: pd.Timestamp, baseline: Baseline) -> str:
 
 
 def basin_chart(season: Season, as_of: pd.Timestamp, baseline: Baseline, height: int = 360,
-                headline: Headline | None = None) -> go.Figure:
-    """One panel: one kind for one basin."""
+                headline: Headline | None = None, compact: bool = False) -> go.Figure:
+    """One panel: one kind for one basin.
+
+    compact: no title and no legend, for a page that names the chart and
+    explains the key itself (the Streamlit app).
+    """
     spec = KINDS[season.kind]
     fig = go.Figure()
-    _add_panel(fig, season)
+    _add_panel(fig, season, show_legend=not compact)
     _style_axes(fig, season.water_year)
-    fig.update_yaxes(title={"text": spec["unit"], "font": {"color": INK_2, "size": 11}})
-    if season.off_season:
+    if not compact:  # in the app the tile above names the unit
+        fig.update_yaxes(title={"text": spec["unit"], "font": {"color": INK_2, "size": 11}})
+    if season.off_season and not compact:  # the app says so beside the chart
         fig.add_annotation(
-            x=0, xref="paper", y=1, yref="paper", xanchor="left", yanchor="top", showarrow=False,
+            x=0.01, xref="paper", y=1, yref="paper", xanchor="left", yanchor="top", showarrow=False,
             text="Gauge reports April–September only", font={"color": INK_2, "size": 12},
         )
-    _layout(fig, f"{season.basin.name} {spec['title'].lower()} · {season.station}",
-            subtitle(as_of, baseline) + headline_text(headline), height)
-    fig.update_layout(margin={"l": 50, "r": 70, "t": 100, "b": 40})
+    if compact:
+        _layout(fig, "", "", height)
+        fig.update_layout(title=None, showlegend=False, margin={"l": 50, "r": 70, "t": 12, "b": 30})
+    else:
+        _layout(fig, f"{season.basin.name} {spec['title'].lower()} · {season.station}",
+                subtitle(as_of, baseline) + headline_text(headline), height)
+        fig.update_layout(margin={"l": 50, "r": 70, "t": 100, "b": 40})
     return fig
 
 

@@ -40,6 +40,8 @@ python scripts/make_charts.py # draws figures/overview.png and .html
 streamlit run app.py
 ```
 
+The app (`streamlit run app.py`) shows each basin's headline numbers and interactive charts. Its **Refresh data** button pulls the latest data, and it downloads everything by itself on a first run with no data. It also refreshes when the data are over 12 hours old.
+
 `update_data.py` keeps each station's record in `data/raw/`. Later runs only re-download from the start of the previous water year, which picks up the agencies' corrections to provisional data. `--full` re-downloads everything. The script then writes three tables to `data/tidy/`:
 
 | File | One row per | Columns |
