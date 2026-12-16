@@ -49,6 +49,7 @@ streamlit run app.py
 | `coverage.csv` | station and water year | expected, valid, estimated, suspect and provisional days, % complete |
 | `normals.csv` | kind, basin and day of water year | `n_years, n_values, p10, median, p90` |
 | `baseline_years.csv` | water year used in the normals | `kind, basin, water_year` |
+| `headlines.csv` | basin and measure | latest `value`, `median`, `p10`, `p90`, `pct_of_median`, `standing` (below, within or above the normal range), `pct_of_median_peak` (snow), `summary` |
 
 - `water_year` starts Oct 1 and is named for the year it ends in.
 - `dowy` runs 1–365 in every year. Feb 29 shares Feb 28's number, so calendar days line up across years.

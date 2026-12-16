@@ -17,6 +17,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from csst.charts import build_season, overview_chart  # noqa: E402
 from csst.config import ROOT, load_baseline, load_basins  # noqa: E402
+from csst.headline import headlines  # noqa: E402
 from csst.pipeline import TIDY_DIR, load_tidy  # noqa: E402
 
 FIG_DIR = ROOT / "figures"
@@ -34,7 +35,8 @@ def main() -> int:
         (kind, b.key): build_season(kind, b, tidy[kind], normals, water_year)
         for b in basins for kind in ("swe", "flow")
     }
-    fig = overview_chart(seasons, basins, as_of, baseline)
+    heads = {(h.kind, h.basin): h for h in headlines(basins, tidy, normals, as_of)}
+    fig = overview_chart(seasons, basins, as_of, baseline, headlines=heads)
 
     FIG_DIR.mkdir(exist_ok=True)
     png, html = FIG_DIR / "overview.png", FIG_DIR / "overview.html"

@@ -16,6 +16,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from csst.config import Baseline, Basin
+from csst.headline import Headline
 from csst.stats import USABLE_QUALITY
 from csst.waterdates import DAYS_IN_WATER_YEAR, dowy_to_date, water_year_end, water_year_start
 
@@ -162,7 +163,8 @@ def subtitle(as_of: pd.Timestamp, baseline: Baseline) -> str:
     )
 
 
-def basin_chart(season: Season, as_of: pd.Timestamp, baseline: Baseline, height: int = 360) -> go.Figure:
+def basin_chart(season: Season, as_of: pd.Timestamp, baseline: Baseline, height: int = 360,
+                headline: Headline | None = None) -> go.Figure:
     """One panel: one kind for one basin."""
     spec = KINDS[season.kind]
     fig = go.Figure()
@@ -174,21 +176,41 @@ def basin_chart(season: Season, as_of: pd.Timestamp, baseline: Baseline, height:
             x=0, xref="paper", y=1, yref="paper", xanchor="left", yanchor="top", showarrow=False,
             text="Gauge reports April–September only", font={"color": INK_2, "size": 12},
         )
-    _layout(fig, f"{season.basin.name} {spec['title'].lower()} · {season.station}", subtitle(as_of, baseline), height)
+    _layout(fig, f"{season.basin.name} {spec['title'].lower()} · {season.station}",
+            subtitle(as_of, baseline) + headline_text(headline), height)
     fig.update_layout(margin={"l": 50, "r": 70, "t": 100, "b": 40})
     return fig
 
 
+def headline_text(h: Headline | None) -> str:
+    """' · 69% of median · below normal range', for a panel subtitle.
+
+    The number is bold ink, never the series color. Off-season panels get
+    nothing here: the panel itself says so.
+    """
+    if h is None or h.value is None:
+        return ""
+    if h.pct_of_median is None:
+        return f" · {h.note}"
+    text = f" · <span style='color:{INK}'><b>{h.pct_of_median:.0f}% of median</b></span> · {h.standing} normal range"
+    if h.stale:
+        text += f" · as of {h.date:%b} {h.date.day}"
+    return text
+
+
 def overview_chart(seasons: dict[tuple[str, str], Season], basins: list[Basin], as_of: pd.Timestamp,
-                   baseline: Baseline, width: int = 1200, height: int = 1100) -> go.Figure:
+                   baseline: Baseline, width: int = 1200, height: int = 1100,
+                   headlines: dict[tuple[str, str], Headline] | None = None) -> go.Figure:
     """Small multiples: one row per basin, snowpack left and streamflow right."""
     water_year = next(iter(seasons.values())).water_year
+    heads = headlines or {}
     titles = []
     for b in basins:
         for kind in ("swe", "flow"):
             s = seasons[(kind, b.key)]
             titles.append(f"<b>{b.name}</b> · {KINDS[kind]['title'].lower()} ({KINDS[kind]['unit']})"
-                          f"<br><span style='font-size:11px;color:{INK_2}'>{s.station}</span>")
+                          f"<br><span style='font-size:11px;color:{INK_2}'>{s.station}"
+                          f"{headline_text(heads.get((kind, b.key)))}</span>")
     fig = make_subplots(
         rows=len(basins), cols=2, subplot_titles=titles,
         horizontal_spacing=0.09, vertical_spacing=0.11,

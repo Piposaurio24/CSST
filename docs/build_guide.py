@@ -166,7 +166,7 @@ def story() -> list:
         Spacer(1, 0.4 * inch),
         P("Colorado Snowpack &amp; Streamflow Tracker", "title"),
         P("A guide to what the project does, why, and how it was built", "subtitle"),
-        P(f"Status: steps 1–7 of 11 complete · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
+        P(f"Status: steps 1–8 of 11 complete · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
         P(f"Code: <link href='{REPO}' color='#257de0'>{REPO}</link>", "subtitle"),
         Spacer(1, 0.2 * inch),
     ]
@@ -203,8 +203,10 @@ def story() -> list:
         P("What it found so far", "h2"),
         callout("As of December 14, 2026, snowpack is <b>below the median at all three sites</b>: 61% of "
                 "normal at Bear Lake (Big Thompson), 69% at Loveland Basin (Clear Creek), where it sits just "
-                "under the normal range, and 85% at Hoosier Pass (South Platte). It is early in the season, "
-                "and most snow usually falls from January to April."),
+                "under the normal range, and 85% at Hoosier Pass (South Platte). Only 15–24% of a typical "
+                "season's peak snowpack is on the ground so far, and most snow usually falls from January "
+                "to April. Streamflow is near normal on the Big Thompson (80% of median); Clear Creek is "
+                "running at 313% after a sudden mid-December rise (see step 8)."),
         PageBreak(),
     ]
 
@@ -256,8 +258,10 @@ def story() -> list:
              "year and day of water year, and labels each day's quality.", "csst/pipeline.py", "data/tidy/swe.csv<br/>data/tidy/flow.csv<br/>data/tidy/coverage.csv"],
             ["Normals", "For each basin and day of the water year, takes the median and 10–90% range over the "
              "baseline years.", "csst/stats.py", "data/tidy/normals.csv<br/>data/tidy/baseline_years.csv"],
-            ["Chart", "Draws this season over the normal band: one panel per basin and measure.", "csst/charts.py",
-             "figures/overview.png<br/>figures/overview.html"],
+            ["Headline", "Today's reading per basin as a percentage of the median, and its place in the "
+             "normal range.", "csst/headline.py", "data/tidy/headlines.csv"],
+            ["Chart", "Draws this season over the normal band: one panel per basin and measure, with its "
+             "headline.", "csst/charts.py", "figures/overview.png<br/>figures/overview.html"],
         ], [0.85 * inch, 2.85 * inch, 1.3 * inch, 1.5 * inch]),
         Spacer(1, 8),
         P("Two scripts run the whole thing: <font face='Courier'>scripts/update_data.py</font> (download, clean, "
@@ -290,7 +294,7 @@ def story() -> list:
     # 4. Steps
     s += [
         P("4. How it was built, step by step", "h1"),
-        P("The project follows an 11-step plan. Steps 1 to 7 are done; each is described below with what it "
+        P("The project follows an 11-step plan. Steps 1 to 8 are done; each is described below with what it "
           "involved, the decisions made and what turned up along the way."),
     ]
     s += step(1, "Pick the basins and their stations",
@@ -375,18 +379,34 @@ def story() -> list:
                   "with today's value labelled at the end of the line.",
                   "The same chart code produces a static image for the README and posts, and interactive charts with "
                   "hover for the web app.",
-                  "<b>Watch-out in the current chart:</b> Clear Creek flow jumps from 22 to 95 cfs over the last two days. "
-                  "The data are provisional and, in December, this is usually ice at the gauge; USGS typically revises it.",
+              ])
+    s += step(8, "Add a headline number per basin",
+              "Sum up where each basin stands today in one line: the latest reading as a percentage of the median "
+              "for that day, and whether it is below, within or above the normal range.",
+              [
+                  "For snowpack it also gives the share of a typical season's peak already on the ground, which "
+                  "says how much of the winter is still to come.",
+                  "The headline appears under each chart panel's title and in data/tidy/headlines.csv, and "
+                  "update_data.py prints the table.",
+                  "<b>No misleading percentages:</b> no percentage is shown when the normal snowpack for the date "
+                  "is under 0.5 in (early autumn, summer), where 0.2 in against a 0.1 in median would read 200%; "
+                  "nor for the South Platte gauge out of season. A reading more than 3 days old is marked with its date.",
+                  "<b>Bug caught in review:</b> rounding twice (to one decimal, then to a whole number) turned "
+                  "Loveland Basin's 69.49% into 70%. Percentages are now kept exact and rounded once, with a test.",
+                  "<b>Checked by hand:</b> Clear Creek near Lawson jumped from 22 to 95 cfs on December 13–14, so it "
+                  "reads 313% of median. USGS has not flagged it, and two gauges upstream rose on the same days "
+                  "(Clear Creek above West Fork from 14 to 33 cfs; West Fork Clear Creek from 10 to 72 cfs, after "
+                  "ice-affected days). So it is likely a real rise in the river, such as ice breaking up or a "
+                  "warm spell, rather than one faulty reading. The data are provisional and may still change.",
               ])
     s += [
         KeepTogether([P("Still to do", "h2"), table([
             ["Step", "Plan"],
-            ["8", "A headline number per basin: today's snowpack and flow as a percentage of the median."],
             ["9", "Turn the placeholder into the Streamlit web app, refreshing the data on demand."],
             ["10", "Finish the README: the chart at the top and two paragraphs on why snowmelt drives Colorado's water supply."],
             ["11", "Post the first monthly chart on LinkedIn and repeat each month through the runoff season."],
         ], [0.6 * inch, 5.9 * inch])]),
-        PageBreak(),
+        Spacer(1, 18),
     ]
 
     # 5. Running it
@@ -421,9 +441,9 @@ def story() -> list:
             ["Path", "Contents"],
             ["config/sites.toml", "Stations and baseline settings"],
             ["csst/", "The project's code: config, sources (downloads), pipeline (cleaning), stats (normals), "
-             "charts, waterdates (water-year arithmetic)"],
+             "headline, charts, waterdates (water-year arithmetic)"],
             ["scripts/", "check_sites.py, update_data.py, make_charts.py"],
-            ["tests/", "26 automated tests"],
+            ["tests/", "Automated tests (pytest) for the date arithmetic, cleaning, normals, headlines and charts"],
             ["app.py", "The Streamlit web app (placeholder until step 9)"],
             ["figures/", "The latest chart, as PNG and interactive HTML"],
             ["data/", "Downloaded and tidy data. Not stored in Git; the scripts rebuild it."],
@@ -448,6 +468,9 @@ def story() -> list:
             "flows affected by ice.",
             "<b>Smoothed normals.</b> The 7-day window steadies the normal range but slightly flattens the median at "
             "sharp flow peaks.",
+            "<b>Percent of median can mislead at low flows.</b> In winter, when rivers run at a few dozen cfs, "
+            "a modest rise of a few dozen cfs reads as hundreds of percent. The headline always shows the "
+            "reading itself next to the percentage.",
             "<b>Recent baseline.</b> 1997–2026 includes the dry years of this century, so 'normal' here is a little "
             "lower than in the NRCS 1991–2020 normals.",
         ]),

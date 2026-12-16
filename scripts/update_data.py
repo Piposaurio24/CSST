@@ -17,6 +17,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from csst.config import load_baseline, load_basins  # noqa: E402
 from csst.pipeline import coverage, tidy_flow, tidy_swe, update_raw, write_tidy  # noqa: E402
+from csst.headline import headlines, to_frame  # noqa: E402
 from csst.stats import build_normals  # noqa: E402
 
 
@@ -54,7 +55,8 @@ def main() -> int:
     )
     baseline = load_baseline()
     normals, years_used = build_normals(swe, flow, cov, baseline)
-    paths = write_tidy(swe, flow, cov, normals=normals, baseline_years=years_used)
+    heads = headlines(basins, {"swe": swe, "flow": flow}, normals, as_of)
+    paths = write_tidy(swe, flow, cov, normals=normals, baseline_years=years_used, headlines=to_frame(heads))
 
     print(f"\nTidy tables (data through {as_of:%Y-%m-%d}):")
     for name, p in paths.items():
@@ -68,6 +70,13 @@ def main() -> int:
         wanted = set(range(baseline.first_water_year, baseline.last_water_year + 1))
         left_out = sorted(wanted - set(g["water_year"]))
         print(f"  {kind:<4} {basin:<13} {len(g):>2} years" + (f"  (left out: {_ranges(left_out)})" if left_out else ""))
+
+    print(f"\nWhere each basin stands on {as_of:%b} {as_of.day}, {as_of.year}:")
+    for h in heads:
+        reading = f"{h.value:,.1f} {h.unit}" if h.value is not None else "–"
+        extra = f"  ({h.pct_of_median_peak:.0f}% of a typical peak)" if h.pct_of_median_peak is not None else ""
+        flag = "  [provisional]" if h.provisional else ""
+        print(f"  {h.basin_name:<13} {h.kind:<4} {reading:>10}  {h.summary}{extra}{flag}")
     return 0
 
 
