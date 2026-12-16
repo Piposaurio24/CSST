@@ -39,3 +39,11 @@ def test_october_dates_in_leap_calendar_year_are_not_shifted():
 
 def test_is_leap_day():
     assert is_leap_day(_s("2024-02-28", "2024-02-29")).tolist() == [False, True]
+
+
+@pytest.mark.parametrize("wy", [2024, 2027])
+def test_dowy_to_date_inverts_day_of_water_year(wy):
+    dates = pd.Series(pd.date_range(f"{wy - 1}-10-01", f"{wy}-09-30", freq="D"))
+    dates = dates[~is_leap_day(dates)].reset_index(drop=True)
+    from csst.waterdates import dowy_to_date
+    assert (dowy_to_date(day_of_water_year(dates), wy) == dates).all()

@@ -1,4 +1,5 @@
 dataretrieval==1.5.0
+kaleido==1.5.2
 pandas==3.1.2
 plotly==7.2.0
 requests==2.34.2

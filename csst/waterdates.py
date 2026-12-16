@@ -43,5 +43,19 @@ def day_of_water_year(dates: pd.Series) -> pd.Series:
     return (raw - (is_leap & after_feb28)).astype("int64")
 
 
+def dowy_to_date(dowy: pd.Series, wy: int) -> pd.Series:
+    """Calendar date of each folded day-of-water-year in water year `wy`.
+
+    Inverse of day_of_water_year. In a leap water year Feb 29 has no number
+    of its own, so days from 151 (Feb 28) on keep their calendar date by
+    skipping it.
+    """
+    dates = water_year_start(wy) + pd.to_timedelta(dowy - 1, unit="D")
+    is_leap = (wy % 4 == 0 and wy % 100 != 0) or wy % 400 == 0
+    if is_leap:
+        dates = dates.where(dowy <= 151, dates + pd.Timedelta(days=1))
+    return pd.Series(dates, index=dowy.index)
+
+
 def is_leap_day(dates: pd.Series) -> pd.Series:
     return (dates.dt.month == 2) & (dates.dt.day == 29)

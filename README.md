@@ -2,7 +2,9 @@
 
 Compares this season's snowpack and streamflow with the historical median for three Front Range basins.
 
-*Chart goes here once step 7 is done.*
+![Snowpack and streamflow for Clear Creek, Big Thompson and South Platte, this water year against the 1997–2026 normal range](figures/overview.png)
+
+Blue: this season. Dashed: the 1997–2026 median. Gray band: the range of the middle 80% of those years. [Interactive version](figures/overview.html) (download and open in a browser).
 
 ## Basins and stations
 
@@ -32,6 +34,7 @@ pip install -r requirements.txt
 
 python scripts/check_sites.py # confirms every station still reports
 python scripts/update_data.py # downloads the data (about 30 s the first time)
+python scripts/make_charts.py # draws figures/overview.png and .html
 streamlit run app.py
 ```
 
@@ -72,6 +75,8 @@ Checked against the agencies' published statistics in December 2026:
 - **Flow:** the medians are within 3–7% of USGS's period-of-record daily medians on a typical day. The 7-day window lowers the median peak by about 4% (10% on the South Platte), in return for a much steadier curve.
 
 Run the tests with `pip install -r requirements-dev.txt` then `pytest`.
+
+Saving the PNG needs Google Chrome installed. Without it, run `plotly_get_chrome` once.
 
 Streamflow comes from the USGS Water Data API through [`dataretrieval`](https://github.com/DOI-USGS/dataretrieval-python). Without a key it is rate limited. A free key from [api.waterdata.usgs.gov](https://api.waterdata.usgs.gov/signup/) set as `API_USGS_PAT` raises the limit.
 
