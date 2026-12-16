@@ -4,5 +4,5 @@ __pycache__/
 .streamlit/secrets.toml
 .env
 
-# Downloaded data is rebuilt by the scripts; keep only the tidy outputs if needed.
-data/raw/
+# Downloaded and tidy data are rebuilt by scripts/update_data.py.
+data/

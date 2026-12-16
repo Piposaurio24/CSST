@@ -31,8 +31,29 @@ python -m venv .venv
 pip install -r requirements.txt
 
 python scripts/check_sites.py # confirms every station still reports
+python scripts/update_data.py # downloads the data (about 30 s the first time)
 streamlit run app.py
 ```
+
+`update_data.py` keeps each station's record in `data/raw/`. Later runs only re-download from the start of the previous water year, which picks up the agencies' corrections to provisional data. `--full` re-downloads everything. The script then writes three tables to `data/tidy/`:
+
+| File | One row per | Columns |
+|---|---|---|
+| `swe.csv` | basin and day (inches) | `basin, station, date, water_year, dowy, leap_day, value, quality, provisional, source_flags` |
+| `flow.csv` | basin and day (cfs) | same as above |
+| `coverage.csv` | station and water year | expected, valid, estimated, suspect and provisional days, % complete |
+
+- `water_year` starts Oct 1 and is named for the year it ends in.
+- `dowy` runs 1–365 in every year. Feb 29 shares Feb 28's number, so calendar days line up across years.
+- `quality` is one of:
+  - `ok`
+  - `estimated`: USGS estimated, or NRCS edited or estimated
+  - `suspect`: NRCS-flagged, or negative snow-water
+  - `missing`
+  - `off_season`: South Platte flow in Oct–Mar, when that gauge doesn't report
+- `provisional` marks values the agency may still revise.
+
+Run the tests with `pip install -r requirements-dev.txt` then `pytest`.
 
 Streamflow comes from the USGS Water Data API through [`dataretrieval`](https://github.com/DOI-USGS/dataretrieval-python). Without a key it is rate limited. A free key from [api.waterdata.usgs.gov](https://api.waterdata.usgs.gov/signup/) set as `API_USGS_PAT` raises the limit.
 
