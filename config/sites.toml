@@ -1,0 +1,65 @@
+# Basins tracked by the Colorado Snowpack & Streamflow Tracker.
+#
+# Each basin pairs one NRCS SNOTEL site (snow-water equivalent, inches)
+# with one USGS stream gauge (daily mean discharge, cfs).
+#
+# SNOTEL ids are AWDB station triplets: <station>:<state>:SNTL
+#   https://wcc.sc.egov.usda.gov/awdbRestApi/swagger-ui/index.html
+# USGS ids use the Water Data API form: USGS-<site number>
+#   https://waterdata.usgs.gov/monitoring-location/<site number>/
+#
+# Checked 2026-12-15: every station below returned data through 2026-12-14.
+
+[[basin]]
+key = "clear_creek"
+name = "Clear Creek"
+huc8 = "10190004"
+
+  [basin.snotel]
+  triplet = "602:CO:SNTL"
+  name = "Loveland Basin"
+  elevation_ft = 11410
+  swe_record_start = "1992-09-30"
+
+  [basin.usgs]
+  site = "USGS-06716500"
+  name = "Clear Creek near Lawson, CO"
+  record_start = "1946-03-29"
+  seasonal = false
+  note = "Year-round gauge below Loveland Basin; upstream diversions are small."
+
+[[basin]]
+key = "big_thompson"
+name = "Big Thompson"
+huc8 = "10190006"
+
+  [basin.snotel]
+  triplet = "322:CO:SNTL"
+  name = "Bear Lake"
+  elevation_ft = 9490
+  swe_record_start = "1980-09-30"
+
+  [basin.usgs]
+  site = "USGS-402114105350101"
+  name = "Big Thompson below Moraine Park near Estes Park, CO"
+  record_start = "1995-10-01"
+  seasonal = false
+  note = "Year-round, inside Rocky Mountain National Park, above Lake Estes. Water years 1998-2001 are missing, so the baseline has about 28 full years."
+
+[[basin]]
+key = "south_platte"
+name = "South Platte"
+huc8 = "10190001"
+
+  [basin.snotel]
+  triplet = "531:CO:SNTL"
+  name = "Hoosier Pass"
+  elevation_ft = 11600
+  swe_record_start = "1980-07-30"
+
+  [basin.usgs]
+  site = "USGS-06700000"
+  name = "South Platte River above Cheesman Lake, CO"
+  record_start = "2002-07-01"
+  seasonal = true
+  note = "Reported April-September only since 2002 (older record 1925-1943). Flow is affected by Antero, Spinney Mountain and Elevenmile reservoirs upstream."
