@@ -6,6 +6,8 @@ Compares this season's snowpack and streamflow with the historical median for th
 
 Blue: this season. Dashed: the 1997–2026 median. Gray band: the range of the middle 80% of those years. [Interactive version](figures/overview.html) (download and open in a browser).
 
+A full walkthrough of the project (goals, terms, pipeline, how each step was built, limitations) is in the [project guide (PDF)](docs/CSST_project_guide.pdf). It is rebuilt with `python docs/build_guide.py`.
+
 ## Basins and stations
 
 | Basin | Snowpack (NRCS SNOTEL) | Streamflow (USGS) |
