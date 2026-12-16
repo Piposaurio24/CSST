@@ -166,7 +166,7 @@ def story() -> list:
         Spacer(1, 0.4 * inch),
         P("Colorado Snowpack &amp; Streamflow Tracker", "title"),
         P("A guide to what the project does, why, and how it was built", "subtitle"),
-        P(f"Status: steps 1–10 of 11 complete · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
+        P(f"Status: all 11 steps complete; monthly updates through July 2027 · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
         P(f"Code: <link href='{REPO}' color='#257de0'>{REPO}</link>", "subtitle"),
         Spacer(1, 0.2 * inch),
     ]
@@ -300,7 +300,7 @@ def story() -> list:
     # 4. Steps
     s += [
         P("4. How it was built, step by step", "h1"),
-        P("The project follows an 11-step plan. Steps 1 to 10 are done; each is described below with what it "
+        P("The project follows an 11-step plan. All 11 steps are done; each is described below with what it "
           "involved, the decisions made and what turned up along the way."),
     ]
     s += step(1, "Pick the basins and their stations",
@@ -435,11 +435,26 @@ def story() -> list:
                   "normal peak snowpack, 34% of normal summer flow, on provisional data), and the lowest snowpack "
                   "peak at Hoosier Pass (46%).",
               ])
+    s += step(11, "Post the first monthly chart",
+              "Prepare a LinkedIn post with a chart that reads on a phone, and set up a routine to repeat it each month.",
+              [
+                  "A post-sized chart (1080 × 1350, portrait) shows one measure for all three basins, stacked, with "
+                  "larger type than the overview. Snowpack posts end the time axis in mid-July, after the snow has "
+                  "melted out. scripts/make_post.py draws it and prints the numbers to quote.",
+                  "The December 2026 post (docs/posts/2026-12.md) leads with snowpack below the median at all three "
+                  "stations, then gives the context: about two-thirds of a typical season's snow builds after "
+                  "January 1, and the 2002 and 2026 droughts show why a poor winter matters.",
+                  "Every number in the post traces to a file in data/tidy/, listed in a sources table under the "
+                  "post. The image has alt text for screen readers.",
+                  "docs/monthly_post.md is the routine: when to post snowpack or streamflow, what to check before "
+                  "quoting a number (sudden jumps, provisional data, NRCS's own basin reports), and what to update.",
+              ])
     s += [
-        KeepTogether([P("Still to do", "h2"), table([
-            ["Step", "Plan"],
-            ["11", "Post the first monthly chart on LinkedIn and repeat each month through the runoff season."],
-        ], [0.6 * inch, 5.9 * inch])]),
+        KeepTogether([P("What happens next", "h2"),
+            P("One post a month through July 2027, following docs/monthly_post.md: refresh the data, draw the "
+              "post chart (snowpack until April, streamflow from May), check the numbers, write the post, update "
+              "the README snapshot."),
+        ]),
         Spacer(1, 18),
     ]
 
@@ -476,7 +491,7 @@ def story() -> list:
             ["config/sites.toml", "Stations and baseline settings"],
             ["csst/", "The project's code: config, sources (downloads), pipeline (cleaning), stats (normals), "
              "headline, charts, waterdates (water-year arithmetic)"],
-            ["scripts/", "check_sites.py, update_data.py, make_charts.py"],
+            ["scripts/", "check_sites.py, update_data.py, make_charts.py, make_post.py (monthly post chart)"],
             ["tests/", "Automated tests (pytest) for the date arithmetic, cleaning, normals, headlines and charts"],
             ["app.py", "The Streamlit web app; .streamlit/config.toml sets its light theme"],
             ["figures/", "The latest chart, as PNG and interactive HTML"],

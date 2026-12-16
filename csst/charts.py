@@ -83,7 +83,8 @@ def _fmt(season: Season, v: float) -> str:
     return format_value(season.kind, v)
 
 
-def _add_panel(fig: go.Figure, season: Season, row: int | None = None, col: int | None = None, show_legend: bool = True):
+def _add_panel(fig: go.Figure, season: Season, row: int | None = None, col: int | None = None, show_legend: bool = True,
+               label_size: int = 13):
     f = season.frame
     unit = KINDS[season.kind]["unit"]
     fmt = KINDS[season.kind]["fmt"]
@@ -109,7 +110,7 @@ def _add_panel(fig: go.Figure, season: Season, row: int | None = None, col: int 
     ), **loc)
     fig.add_trace(go.Scatter(
         x=f["date"], y=f["value"], mode="lines",
-        line={"color": SEASON, "width": 2.5, "shape": "linear"},
+        line={"color": SEASON, "width": 2.5 if label_size <= 13 else 3.5, "shape": "linear"},
         name=f"Water year {season.water_year}", legendgroup="season", showlegend=show_legend,
         connectgaps=False,
         hovertemplate=f"<b>This season %{{y:{fmt}}} {unit}</b><extra></extra>",
@@ -119,13 +120,13 @@ def _add_panel(fig: go.Figure, season: Season, row: int | None = None, col: int 
         last = season.latest
         fig.add_trace(go.Scatter(
             x=[last["date"]], y=[last["value"]], mode="markers",
-            marker={"color": SEASON, "size": 10, "line": {"color": SURFACE, "width": 2}},
+            marker={"color": SEASON, "size": 10 if label_size <= 13 else 14, "line": {"color": SURFACE, "width": 2}},
             hoverinfo="skip", showlegend=False,
         ), **loc)
         fig.add_annotation(
             x=last["date"], y=last["value"], text=f"<b>{_fmt(season, last['value'])}</b>",
             xanchor="left", yanchor="middle", xshift=9, showarrow=False,
-            font={"color": INK, "size": 13}, bgcolor="rgba(255,255,255,0.85)", **loc,
+            font={"color": INK, "size": label_size}, bgcolor="rgba(255,255,255,0.85)", **loc,
         )
 
 
@@ -268,5 +269,63 @@ def overview_chart(seasons: dict[tuple[str, str], Season], basins: list[Basin], 
         text="Data: NRCS SNOTEL (snow-water equivalent) and USGS (daily mean flow). "
              "Recent values are provisional and may be revised.",
         font={"color": INK_2, "size": 11},
+    )
+    return fig
+
+
+def post_chart(seasons: dict[tuple[str, str], Season], basins: list[Basin], kind: str, as_of: pd.Timestamp,
+               baseline: Baseline, headlines: dict[tuple[str, str], Headline] | None = None,
+               title: str | None = None, width: int = 1080, height: int = 1350) -> go.Figure:
+    """One measure for every basin, stacked, sized for a social post (4:5 portrait).
+
+    Larger type than the overview so it reads on a phone. Snowpack posts
+    stop the time axis in mid-July, when the snow has long melted out.
+    """
+    heads = headlines or {}
+    water_year = next(iter(seasons.values())).water_year
+    spec = KINDS[kind]
+    titles = []
+    for b in basins:
+        s = seasons[(kind, b.key)]
+        titles.append(f"<b>{b.name}</b>"
+                      f"<br><span style='font-size:16px;color:{INK_2}'>{s.station}"
+                      f"{headline_text(heads.get((kind, b.key)))}</span>")
+    fig = make_subplots(rows=len(basins), cols=1, subplot_titles=titles, vertical_spacing=0.115)
+    end = pd.Timestamp(year=water_year, month=7, day=16) if kind == "swe" else water_year_end(water_year) + pd.Timedelta(days=1)
+    for i, b in enumerate(basins, start=1):
+        s = seasons[(kind, b.key)]
+        _add_panel(fig, s, row=i, col=1, show_legend=(i == 1), label_size=17)
+        _style_axes(fig, water_year, row=i, col=1)
+        fig.update_xaxes(range=[water_year_start(water_year), end], tickfont={"size": 15}, row=i, col=1)
+        fig.update_yaxes(tickfont={"size": 15}, row=i, col=1)
+        if s.off_season:
+            fig.add_annotation(
+                x=0.02, xref=f"x{'' if i == 1 else i} domain", y=0.95, yref=f"y{'' if i == 1 else i} domain",
+                xanchor="left", yanchor="top", showarrow=False, align="left",
+                text="Gauge reports April–September only", font={"color": INK_2, "size": 16},
+            )
+    for ann in fig.layout.annotations[: len(titles)]:
+        ann.update(x=0, xanchor="left", align="left", font={"size": 21, "color": INK})
+
+    top, bottom = 225, 95
+    plot_h = height - top - bottom
+    _layout(
+        fig,
+        title or f"Front Range {spec['title'].lower()}, water year {water_year}",
+        f"{spec['measure']} ({spec['unit']}) through {as_of.strftime('%b')} {as_of.day}, {as_of.year}, "
+        f"against {baseline.first_water_year}–{baseline.last_water_year}",
+        height, width,
+    )
+    fig.update_layout(
+        title={"y": 1 - 34 / height, "yanchor": "top", "yref": "container", "font": {"size": 31}},
+        margin={"l": 70, "r": 90, "t": top, "b": bottom},
+        legend={"y": 1 + 75 / plot_h, "yanchor": "bottom", "font": {"size": 16}},
+    )
+    fig.layout.title.text = fig.layout.title.text.replace("font-size:13px", "font-size:18px")
+    fig.add_annotation(
+        x=0, xref="paper", y=-48 / plot_h, yref="paper", xanchor="left", yanchor="top", showarrow=False,
+        text=("Data: NRCS SNOTEL" if kind == "swe" else "Data: USGS") + " (provisional) · "
+             "github.com/Piposaurio24/CSST",
+        font={"color": INK_2, "size": 14},
     )
     return fig

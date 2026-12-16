@@ -1,6 +1,6 @@
 import pandas as pd
 
-from csst.charts import basin_chart, build_season
+from csst.charts import basin_chart, build_season, post_chart
 from csst.config import Baseline, Basin, SnotelSite, UsgsGauge
 
 
@@ -37,3 +37,13 @@ def test_basin_chart_renders():
     b = Baseline(1997, 2026, 90, 7, 10)
     fig = basin_chart(s, pd.Timestamp("2026-10-01"), b)
     assert "Test streamflow" in fig.layout.title.text
+
+
+def test_post_chart_is_portrait_with_one_panel_per_basin():
+    basins = [_basin()]
+    seasons = {("flow", "b"): build_season("flow", basins[0], _tidy([5.0]), _normals(), 2027)}
+    fig = post_chart(seasons, basins, "flow", pd.Timestamp("2026-10-01"), Baseline(1997, 2026, 90, 7, 10),
+                     title="A title")
+    assert (fig.layout.width, fig.layout.height) == (1080, 1350)
+    assert "A title" in fig.layout.title.text
+    assert any("Test" in a.text for a in fig.layout.annotations)

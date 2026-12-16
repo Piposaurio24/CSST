@@ -62,7 +62,10 @@ The same steps run from the command line:
 python scripts/check_sites.py # confirms every station still reports
 python scripts/update_data.py # downloads, cleans, computes normals and headlines
 python scripts/make_charts.py # draws figures/overview.png and .html
+python scripts/make_post.py   # draws this month's post chart in figures/posts/
 ```
+
+A monthly chart is posted on LinkedIn through July 2027. The routine is in [docs/monthly_post.md](docs/monthly_post.md); each month's post text and its sources are in [docs/posts/](docs/posts/).
 
 - Saving the PNG needs Google Chrome installed. Without it, run `plotly_get_chrome` once.
 - Run the tests with `pip install -r requirements-dev.txt` then `pytest`.
