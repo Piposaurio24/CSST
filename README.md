@@ -42,6 +42,8 @@ streamlit run app.py
 | `swe.csv` | basin and day (inches) | `basin, station, date, water_year, dowy, leap_day, value, quality, provisional, source_flags` |
 | `flow.csv` | basin and day (cfs) | same as above |
 | `coverage.csv` | station and water year | expected, valid, estimated, suspect and provisional days, % complete |
+| `normals.csv` | kind, basin and day of water year | `n_years, n_values, p10, median, p90` |
+| `baseline_years.csv` | water year used in the normals | `kind, basin, water_year` |
 
 - `water_year` starts Oct 1 and is named for the year it ends in.
 - `dowy` runs 1–365 in every year. Feb 29 shares Feb 28's number, so calendar days line up across years.
@@ -52,6 +54,22 @@ streamlit run app.py
   - `missing`
   - `off_season`: South Platte flow in Oct–Mar, when that gauge doesn't report
 - `provisional` marks values the agency may still revise.
+
+### What "normal" means here
+
+The baseline is water years 1997–2026, the 30 most recent complete years. A station's year counts only if at least 90% of its expected days have a usable value. For each day of the water year, the normals take the median and the 10th and 90th percentiles of those years. Values are pooled over a 7-day window centred on the day to steady the percentiles. All of these settings are under `[baseline]` in [config/sites.toml](config/sites.toml).
+
+| Station | Baseline years |
+|---|---|
+| All three SNOTEL sites | 30 |
+| Clear Creek flow | 30 |
+| Big Thompson flow | 26 (no record 1998–2001) |
+| South Platte flow | 23, April–September only (record starts mid-2002; 2005 incomplete) |
+
+Checked against the agencies' published statistics in December 2026:
+
+- **Snow:** the medians are within 0.2–0.5 in of NRCS's 1991–2020 daily medians on average. Peak dates fall within a week, and peaks run up to 2 in lower, as expected from the drier recent years.
+- **Flow:** the medians are within 3–7% of USGS's period-of-record daily medians on a typical day. The 7-day window lowers the median peak by about 4% (10% on the South Platte), in return for a much steadier curve.
 
 Run the tests with `pip install -r requirements-dev.txt` then `pytest`.
 

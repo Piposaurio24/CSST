@@ -4,6 +4,8 @@ data/raw/<kind>_<basin>.csv   what the services returned, merged across runs
 data/tidy/swe.csv             one row per basin and day, flagged
 data/tidy/flow.csv
 data/tidy/coverage.csv        completeness per station and water year
+data/tidy/normals.csv         daily median and 10-90% range (see csst.stats)
+data/tidy/baseline_years.csv  water years that went into the normals
 """
 
 from __future__ import annotations
@@ -179,16 +181,14 @@ def coverage(tidy: pd.DataFrame, kind: str, seasonal_basins: set[str], as_of: pd
     return pd.DataFrame(rows)
 
 
-def write_tidy(swe: pd.DataFrame, flow: pd.DataFrame, cov: pd.DataFrame) -> dict[str, Path]:
+def write_tidy(swe: pd.DataFrame, flow: pd.DataFrame, cov: pd.DataFrame, **extra: pd.DataFrame) -> dict[str, Path]:
+    """Write the tidy tables; `extra` tables are written as <name>.csv."""
     TIDY_DIR.mkdir(parents=True, exist_ok=True)
-    paths = {
-        "swe": TIDY_DIR / "swe.csv",
-        "flow": TIDY_DIR / "flow.csv",
-        "coverage": TIDY_DIR / "coverage.csv",
-    }
-    swe.to_csv(paths["swe"], index=False, date_format="%Y-%m-%d")
-    flow.to_csv(paths["flow"], index=False, date_format="%Y-%m-%d")
-    cov.to_csv(paths["coverage"], index=False)
+    tables = {"swe": swe, "flow": flow, "coverage": cov, **extra}
+    paths = {}
+    for name, df in tables.items():
+        paths[name] = TIDY_DIR / f"{name}.csv"
+        df.to_csv(paths[name], index=False, date_format="%Y-%m-%d")
     return paths
 
 

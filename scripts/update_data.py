@@ -15,8 +15,9 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from csst.config import load_basins  # noqa: E402
+from csst.config import load_baseline, load_basins  # noqa: E402
 from csst.pipeline import coverage, tidy_flow, tidy_swe, update_raw, write_tidy  # noqa: E402
+from csst.stats import build_normals  # noqa: E402
 
 
 def main() -> int:
@@ -51,18 +52,35 @@ def main() -> int:
         [coverage(swe, "swe", seasonal, as_of), coverage(flow, "flow", seasonal, as_of)],
         ignore_index=True,
     )
-    paths = write_tidy(swe, flow, cov)
+    baseline = load_baseline()
+    normals, years_used = build_normals(swe, flow, cov, baseline)
+    paths = write_tidy(swe, flow, cov, normals=normals, baseline_years=years_used)
 
     print(f"\nTidy tables (data through {as_of:%Y-%m-%d}):")
     for name, p in paths.items():
         print(f"  {p.relative_to(p.parents[2])}  {sum(1 for _ in p.open()) - 1:,} rows")
 
-    first_wy = as_of.year - 29
-    print(f"\nComplete water years (>= 90% of expected days) since water year {first_wy}:")
-    recent = cov[(cov["water_year"] >= first_wy) & (cov["pct_complete"] >= 90)]
-    counts = recent.groupby(["basin", "kind"]).size().unstack(fill_value=0)
-    print(counts.to_string())
+    print(
+        f"\nBaseline water years {baseline.first_water_year}-{baseline.last_water_year}, "
+        f">= {baseline.min_pct_complete:g}% complete:"
+    )
+    for (kind, basin), g in years_used.groupby(["kind", "basin"]):
+        wanted = set(range(baseline.first_water_year, baseline.last_water_year + 1))
+        left_out = sorted(wanted - set(g["water_year"]))
+        print(f"  {kind:<4} {basin:<13} {len(g):>2} years" + (f"  (left out: {_ranges(left_out)})" if left_out else ""))
     return 0
+
+
+def _ranges(years: list[int]) -> str:
+    """[1998, 1999, 2000, 2005] -> '1998-2000, 2005'"""
+    parts, start = [], None
+    for i, y in enumerate(years):
+        if start is None:
+            start = y
+        if i + 1 == len(years) or years[i + 1] != y + 1:
+            parts.append(str(start) if start == y else f"{start}-{y}")
+            start = None
+    return ", ".join(parts)
 
 
 if __name__ == "__main__":

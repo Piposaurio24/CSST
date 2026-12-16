@@ -36,9 +36,32 @@ class Basin:
     usgs: UsgsGauge
 
 
-def load_basins(path: Path = SITES_FILE) -> list[Basin]:
+@dataclass(frozen=True)
+class Baseline:
+    first_water_year: int
+    last_water_year: int
+    min_pct_complete: float
+    window_days: int
+    min_years: int
+
+    def __post_init__(self):
+        if self.first_water_year > self.last_water_year:
+            raise ValueError("baseline first_water_year is after last_water_year")
+        if self.window_days < 1 or self.window_days % 2 == 0:
+            raise ValueError("baseline window_days must be a positive odd number")
+
+
+def _read(path: Path) -> dict:
     with path.open("rb") as f:
-        raw = tomllib.load(f)
+        return tomllib.load(f)
+
+
+def load_baseline(path: Path = SITES_FILE) -> Baseline:
+    return Baseline(**_read(path)["baseline"])
+
+
+def load_basins(path: Path = SITES_FILE) -> list[Basin]:
+    raw = _read(path)
     basins = [
         Basin(
             key=b["key"],

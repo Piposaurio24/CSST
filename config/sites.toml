@@ -10,6 +10,14 @@
 #
 # Checked 2026-12-15: every station below returned data through 2026-12-14.
 
+# What counts as "normal": the historical record each season is compared with.
+[baseline]
+first_water_year = 1997   # the 30 most recent complete water years
+last_water_year = 2026
+min_pct_complete = 90     # a water year joins the baseline only if this complete
+window_days = 7           # pool +/- 3 days around each day to steady the percentiles
+min_years = 10            # leave a day blank if fewer baseline years report it
+
 [[basin]]
 key = "clear_creek"
 name = "Clear Creek"
