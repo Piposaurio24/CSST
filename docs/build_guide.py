@@ -166,7 +166,7 @@ def story() -> list:
         Spacer(1, 0.4 * inch),
         P("Colorado Snowpack &amp; Streamflow Tracker", "title"),
         P("A guide to what the project does, why, and how it was built", "subtitle"),
-        P(f"Status: steps 1–9 of 11 complete · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
+        P(f"Status: steps 1–10 of 11 complete · {date.today():%B} {date.today().day}, {date.today().year}", "subtitle"),
         P(f"Code: <link href='{REPO}' color='#257de0'>{REPO}</link>", "subtitle"),
         Spacer(1, 0.2 * inch),
     ]
@@ -183,6 +183,10 @@ def story() -> list:
           "It piles up from October to April, then melts from May to July and runs down the rivers into "
           "reservoirs. How much snow is on the ground in winter is the best early signal of how much "
           "water the rivers will carry in summer."),
+        P("This project's own records show how concentrated that is. In a typical year, 72% of Clear Creek's "
+          "annual flow and 79% of the Big Thompson's passes in May, June and July. A poor winter hits harder "
+          "still downstream. In 2002, the driest year on record here, peak snowpack reached about half of "
+          "normal, but May–July flow only about a third (33% on Clear Creek, 38% on the Big Thompson)."),
         P("This project answers one question, every day of the season: <b>is this year's snowpack and "
           "streamflow normal, above normal or below normal, and by how much?</b> It does that for three "
           "basins that feed the Denver area:"),
@@ -296,7 +300,7 @@ def story() -> list:
     # 4. Steps
     s += [
         P("4. How it was built, step by step", "h1"),
-        P("The project follows an 11-step plan. Steps 1 to 9 are done; each is described below with what it "
+        P("The project follows an 11-step plan. Steps 1 to 10 are done; each is described below with what it "
           "involved, the decisions made and what turned up along the way."),
     ]
     s += step(1, "Pick the basins and their stations",
@@ -418,10 +422,22 @@ def story() -> list:
                   "Tested headless (Streamlit's AppTest) for a normal visit, the refresh button and a first visit "
                   "with no data, and checked visually in Chrome.",
               ])
+    s += step(10, "Write the README",
+              "Make the repository's front page explain the project to someone who lands on it cold.",
+              [
+                  "The chart comes first, then a dated snapshot of where things stand, then two paragraphs on why "
+                  "snowmelt drives Colorado's water supply, then how to run it; the technical reference follows.",
+                  "Every number in the 'why' paragraphs comes from this project's data, so a reader can check it: "
+                  "the May–July share of annual flow (72% Clear Creek, 79% Big Thompson), the June peak at 25 to "
+                  "85 times winter flow, and the 2002 drought (snowpack about half of normal, summer flow about a "
+                  "third).",
+                  "Water year 2026 turned out to be the second-worst year for Clear Creek in the record (60% of "
+                  "normal peak snowpack, 34% of normal summer flow, on provisional data), and the lowest snowpack "
+                  "peak at Hoosier Pass (46%).",
+              ])
     s += [
         KeepTogether([P("Still to do", "h2"), table([
             ["Step", "Plan"],
-            ["10", "Finish the README: the chart at the top and two paragraphs on why snowmelt drives Colorado's water supply."],
             ["11", "Post the first monthly chart on LinkedIn and repeat each month through the runoff season."],
         ], [0.6 * inch, 5.9 * inch])]),
         Spacer(1, 18),
@@ -429,7 +445,7 @@ def story() -> list:
 
     # 5. Running it
     s += [
-        P("5. Running it yourself", "h1"),
+        KeepTogether([P("5. Running it yourself", "h1"),
         P("You need Python 3.11 or newer and Git. To save the chart as an image, you also need Google Chrome "
           "(or run <font face='Courier'>plotly_get_chrome</font> once)."),
         Paragraph(
@@ -443,7 +459,7 @@ def story() -> list:
             "python scripts/make_charts.py&nbsp;&nbsp;# draw figures/overview.png<br/>"
             "streamlit run app.py",
             S["code"],
-        ),
+        )]),
         P("Add <font face='Courier'>--full</font> to <font face='Courier'>update_data.py</font> to re-download "
           "every station from scratch. For the tests, install <font face='Courier'>requirements-dev.txt</font> and "
           "run <font face='Courier'>pytest</font>."),
